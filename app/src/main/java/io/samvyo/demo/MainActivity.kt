@@ -301,7 +301,7 @@ fun RoomScreen(vm: RoomViewModel = viewModel()) {
         when (state) {
             is RoomUiState.Idle, is RoomUiState.Error ->
                 Button(
-                    onClick  = { vm.initRoom(roomId.trim(), peerName.trim(), roomType) },
+                    onClick  = { vm.initRoom(roomId.trim(), peerName.trim(), roomType, tokenRole = peerType) },
                     enabled  = roomId.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text("Init Room") }

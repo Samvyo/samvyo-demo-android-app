@@ -235,6 +235,8 @@ class RoomViewModel(application: Application) : AndroidViewModel(application) {
         roomId: String,
         peerName: String,
         roomType: String = RoomConstants.ROOM_CONFERENCING,
+        // The role the person joins with: the session token is asked for it. Nothing picked = participant, never moderator.
+        tokenRole: String = RoomConstants.PEER_PARTICIPANT,
     ) {
         if (roomId.isBlank()) {
             _ui.value = RoomUiState.Error("Room ID cannot be empty")
@@ -248,7 +250,7 @@ class RoomViewModel(application: Application) : AndroidViewModel(application) {
             // Instead we ask a customer-run token server (holds the keys server-side, same
             // react-native-demo-app-server pattern as the RN reference app) for a session token,
             // sending only the roomId.
-            val token = fetchSessionTokenFromServer(roomId).getOrElse {
+            val token = fetchSessionTokenFromServer(roomId, tokenRole).getOrElse {
                 _ui.value = RoomUiState.Error(it.message ?: "Token fetch failed")
                 appendLog("✗ ${it.message}")
                 return@launch
@@ -1643,10 +1645,10 @@ class RoomViewModel(application: Application) : AndroidViewModel(application) {
     // holds ACCESS_KEY/SECRET_ACCESS_KEY in its own env and calls Samvyo's real
     // /api/siteSetting/sessionToken itself), parse {success, sessionToken} from the response.
 
-    private suspend fun fetchSessionTokenFromServer(roomId: String): Result<String> =
+    private suspend fun fetchSessionTokenFromServer(roomId: String, role: String): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val body = JSONObject().put("roomId", roomId).toString()
+                val body = JSONObject().put("roomId", roomId).put("participantType", role).toString()
                     .toRequestBody("application/json".toMediaType())
                 val request = Request.Builder()
                     .url("${BuildConfig.TOKEN_SERVER_URL}/api/create-session-token")
