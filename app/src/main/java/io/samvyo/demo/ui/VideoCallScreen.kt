@@ -594,9 +594,8 @@ fun CallSections(vm: RoomViewModel, peerType: String, roomExists: Boolean) {
         )
     }
 
-    // Driven entirely by pendingAiConsent state, not a one-shot showDialog() call — a
-    // real bug (fixed on the Flutter side, see SDK_UPDATE_FIXES.md) was a fire-and-forget
-    // dialog that never closed because nothing was actually watching the server's clock.
+    // Driven entirely by pendingAiConsent state, not a one-shot showDialog() call: a
+    // fire-and-forget dialog would never close, because nothing watches the server's clock.
     // State-driven means this recomposes/disappears automatically the moment
     // pendingAiConsent changes, including on a server-side aiConsentExpired.
     val consentRequest = pendingAiConsent

@@ -184,8 +184,7 @@ class RoomViewModel(application: Application) : AndroidViewModel(application) {
     val localPeerType: StateFlow<String?> = _localPeerType.asStateFlow()
 
     // ── AI Agent ────────────────────────────────────────────────────────────────
-    // Four independent pieces — see SDK_UPDATE_FIXES.md's 2026-08-24 entry for the full
-    // design rationale. State here mirrors what VideoRoom itself already tracks
+    // Four independent pieces. State here mirrors what VideoRoom itself already tracks
     // (getPendingAiConsent()/getAiMyConsent()/getAiObservations()) instead of being
     // re-derived locally, so a late-mounting UI or a server-driven expiry can never
     // drift out of sync with what the server actually decided.
@@ -520,7 +519,7 @@ class RoomViewModel(application: Application) : AndroidViewModel(application) {
             // own `message.type === 'chat'` check on receipt, and this app's own receive
             // side (`event.messageType == "chat"`) never matched an RN/Flutter sender's
             // `messageType: scope` either — chat was silently broken in both directions
-            // cross-platform. See SDK_UPDATE_FIXES.md's 2026-08-24 entry.
+            // cross-platform.
             type           = "chat",
             receiverPeerId = target,
             messageType    = scope,
@@ -596,9 +595,7 @@ class RoomViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Force-mutes every other participant's mic in one call — added to the SDK
-     * in this same pass (see SDK_UPDATE_FIXES.md's 2026-08-24 entry); previously
-     * documented here as a known gap with no per-peer workaround worth building.
+     * Force-mutes every other participant's mic in one call.
      */
     fun muteAllParticipants() {
         room?.muteAllParticipants()
@@ -1272,7 +1269,7 @@ class RoomViewModel(application: Application) : AndroidViewModel(application) {
                 // instead of the never-sent "peerId") — before that, event.senderPeerId
                 // was always null for every incoming custom message, self or otherwise,
                 // so this app never double-counted but also never showed anyone else's
-                // chat or reactions at all. See SDK_UPDATE_FIXES.md's 2026-08-24 entry.
+                // chat or reactions at all.
                 if (event.senderPeerId != null && event.senderPeerId == r.peerId) return
 
                 if (event.type == "chat") {
@@ -1505,8 +1502,6 @@ class RoomViewModel(application: Application) : AndroidViewModel(application) {
                 appendLog("⇠ role changed: ${event.participantType} (${event.reason})")
 
             // ── AI Agent ──────────────────────────────────────────────────────────
-            // See SDK_UPDATE_FIXES.md's 2026-08-24 entry for the full design.
-
             is RoomEvent.AiAgentStarted -> {
                 _isAiAgentActive.value = true
                 appendLog("⇠ AI agent started: attached=${event.attached}/${event.requested} wholeRoom=${event.wholeRoom}")

@@ -34,6 +34,20 @@ a group SFU call once enough peers join a P2P room). Role support includes
 Moderator, Participant/Presenter, and Viewer/Attendee, with the UI adapting per
 room type and role.
 
+## Who decides the role
+
+Your backend does, not the app. The session token names the highest role the person
+may have (`participantType`: `moderator`, `participant` or `viewer`), and the app can
+join with that role or a lower one, never a higher one. Without `participantType`, the
+token allows no more than a participant, so nobody can join as moderator.
+
+Choose the role from your own signed-in user, for example
+`const participantType = user.isHost ? "moderator" : "participant"`, never from what the
+app sends: anyone can change what their app sends.
+
+This demo lets you pick the role on the join screen and passes it to its token server, so
+that you can try every role. Don't copy that part into a real app.
+
 ## Status
 
 This app tracks `samvyo-android-sdk`'s `bug-fix/parity` branch and is used to
